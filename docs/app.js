@@ -539,12 +539,19 @@
   }
   if (onBtn) onBtn.addEventListener('click', function () {
     var open = onBox.hidden;
-    onBox.hidden = !open; onBtn.setAttribute('aria-expanded', String(open)); onBtn.textContent = open ? "Use today" : (onBtn.getAttribute('data-label') || 'Change');
-    if (open) {
-      if (!on.value) on.set(today);
-      fillZones();
-      on.el.querySelector('.quick').focus({ preventScroll: true });
-    } else { on.value = null; }
+    onBox.hidden = !open; onBtn.setAttribute('aria-expanded', String(open));
+    if (on) {
+      onBtn.textContent = open ? "Use today" : (onBtn.getAttribute('data-label') || 'Change');
+      if (open) {
+        if (!on.value) on.set(today);
+        fillZones();
+        var quickEl = on.el && on.el.querySelector('.quick');
+        if (quickEl) quickEl.focus({ preventScroll: true });
+      } else { on.value = null; }
+    } else {
+      onBtn.textContent = onBtn.getAttribute('data-label') || 'Change time zone';
+      if (open) fillZones();
+    }
     refreshOnLabel(); go();
   });
   if (zoneSel) zoneSel.addEventListener('focus', function () {
@@ -552,7 +559,7 @@
   });
   if (zoneSel) {
     zoneSel.options[0].textContent = zoneName(zone); zoneSel.options[0].value = zone; zoneSel.value = zone;
-    zoneSel.addEventListener('change', function () { var wasToday = !on.value || same(on.value, today); zone = zoneName(zoneSel.value); today = todayIn(zone); if (wasToday) on.set(today); refreshOnLabel(); fillBirthYearTable(); setDateline(); syncBornInCopy(); go(); });
+    zoneSel.addEventListener('change', function () { var wasToday = !on || !on.value || same(on.value, today); zone = zoneName(zoneSel.value); today = todayIn(zone); if (on && wasToday) on.set(today); refreshOnLabel(); fillBirthYearTable(); setDateline(); syncBornInCopy(); go(); });
   }
   if (on && q.get('on')) { onBox.hidden = false; onBtn.setAttribute('aria-expanded', 'true'); onBtn.textContent = 'Use today'; }
 
@@ -563,7 +570,10 @@
   function ageCore(b, at, opts) {
     opts = opts || {};
     var r = A.age(b, at);
-    if (!r.ok) return notice('Not born yet', long(b) + ' is ' + plural(r.daysUntil, 'day') + ' after ' + long(at) + '. Check the year, or change the “age on” date.', monthGrid(b.y, b.m, b.d, 'Date entered'));
+    if (!r.ok) {
+      var futureMsg = opts.futureMessage || (long(b) + ' is ' + plural(r.daysUntil, 'day') + ' after ' + long(at) + '. Check the year, or change the “age on” date.');
+      return notice('Not born yet', futureMsg, monthGrid(b.y, b.m, b.d, 'Date entered'));
+    }
     var bounds = A.birthdayBounds(b, at);
     var nx = r.next, verb = A.cmp(at, today) > 0 ? 'will be' : A.cmp(at, today) < 0 ? 'were' : 'are';
     var bline, gridLabel = 'Next birthday';
@@ -661,7 +671,10 @@
       }
       if (read) { read.textContent = ''; read.className = 'readback'; }
       mark('', false);
-      return ageCore(v.date, today, { linkPrefix: '../../' });
+      return ageCore(v.date, today, {
+        linkPrefix: '../../',
+        futureMessage: long(v.date) + ' is after ' + long(today) + '. That date has not happened yet. Check the month and day.'
+      });
     },
     /* An old leaf: aged paper, brown binding, the date rubber-stamped, that day ringed in its month. */
     past: function () {

@@ -91,6 +91,12 @@ async function copyOf(page) {
     c = await copyOf(page);
     assert(c.state !== 'result', '29 Feb 2025 must not produce an age', c);
 
+    // The "Age on this date" field is not on these pages (age is always today).
+    await page.goto(server.url + '/born-in/2008/?today=2026-12-04&tz=Europe/London', { waitUntil: 'networkidle' });
+    assert(await page.locator('[data-datefield="on"]').count() === 0, 'Age on this date field should have been removed');
+    const raw = await page.content();
+    assert(!/method is written out below/.test(raw), 'noscript should not mention a method below the tool');
+
     // Current-year page: someone born today is 0; a future day is not born yet.
     await page.goto(server.url + '/born-in/2026/?today=2026-12-04&tz=Europe/London', { waitUntil: 'networkidle' });
     c = await copyOf(page);
@@ -107,6 +113,7 @@ async function copyOf(page) {
     await page.waitForFunction(() => /not born/i.test(document.getElementById('leaf').innerText) || document.getElementById('leaf').getAttribute('data-state') === 'notice');
     c = await copyOf(page);
     assert(/not born/i.test(c.leaf), 'future 2026 birthday should be not born yet', c);
+    assert(!/age on/i.test(c.leaf), 'Not born yet copy should not tell people to change the age-on date', c);
 
     // 2026 page in 2027 should become 0 or 1
     await page.evaluate(() => window.AgeCalcPage.setToday({ y: 2027, m: 1, d: 1 }));

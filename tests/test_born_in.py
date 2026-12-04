@@ -118,6 +118,12 @@ def main() -> int:
                 issues.append(f"born-in/{year}/ missing Age in {year} link")
         if "or -1" in html:
             issues.append(f"born-in/{year}/ contains 'or -1'")
+        if 'data-datefield="on"' in html or "Age on this date" in html:
+            issues.append(f"born-in/{year}/ still has the Age on this date field")
+        if "method is written out below" in html:
+            issues.append(f"born-in/{year}/ noscript still claims a method below the tool")
+        if "This calculator needs JavaScript to work the result out." not in html:
+            issues.append(f"born-in/{year}/ missing the corrected noscript line")
 
         past_html = past.read_text(encoding="utf-8") if past.is_file() else ""
         if past.is_file():

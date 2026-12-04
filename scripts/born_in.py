@@ -214,6 +214,17 @@ def build_born_in_html(home_html: str, year: int, today: date, docs: Path) -> st
     if leaf:
         leaf.replace_with(BeautifulSoup(_empty_leaf_html(), "html.parser"))
 
+    # These pages answer "how old am I now". Drop the cloned "Age on this date"
+    # field (it did not drive the result) and keep only the time zone picker.
+    on_field = soup.select_one('[data-datefield="on"]')
+    if on_field:
+        on_field.decompose()
+    for btn in soup.select("#on-toggle"):
+        btn.string = "Change time zone"
+        btn["data-label"] = "Change time zone"
+    for hint in soup.select("#leaf noscript p.hint"):
+        hint.string = "This calculator needs JavaScript to work the result out."
+
     for sel in ("details.topic", "section.faq"):
         for el in soup.select(sel):
             el.decompose()
