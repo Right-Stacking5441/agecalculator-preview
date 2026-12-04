@@ -552,7 +552,7 @@
   });
   if (zoneSel) {
     zoneSel.options[0].textContent = zoneName(zone); zoneSel.options[0].value = zone; zoneSel.value = zone;
-    zoneSel.addEventListener('change', function () { var wasToday = !on.value || same(on.value, today); zone = zoneName(zoneSel.value); today = todayIn(zone); if (wasToday) on.set(today); refreshOnLabel(); fillBirthYearTable(); setDateline(); go(); });
+    zoneSel.addEventListener('change', function () { var wasToday = !on.value || same(on.value, today); zone = zoneName(zoneSel.value); today = todayIn(zone); if (wasToday) on.set(today); refreshOnLabel(); fillBirthYearTable(); setDateline(); syncBornInCopy(); go(); });
   }
   if (on && q.get('on')) { onBox.hidden = false; onBtn.setAttribute('aria-expanded', 'true'); onBtn.textContent = 'Use today'; }
 
@@ -580,9 +580,9 @@
     var kor = opts.korean === false ? null : A.koreanAges(b, at);
     var extra = [
       ['Same age in hours', fmt(r.hours) + small('days × 24, from midnight')],
-      opts.chrono !== false ? ['Chronological age', r.years + ';' + r.months + ';' + r.days + small('years;months;days, <a href="chronological-age/">the form tests use</a>')] : null,
+      opts.chrono !== false ? ['Chronological age', r.years + ';' + r.months + ';' + r.days + small('years;months;days, <a href="' + (opts.linkPrefix || '') + 'chronological-age/">the form tests use</a>')] : null,
       ['Born on a', W[r.bornWeekday]],
-      kor ? ['Korean age', kor.counting + small('Year age ' + kor.yearAge + '. <a href="korean-age/">Why they differ</a>')] : null
+      kor ? ['Korean age', kor.counting + small('Year age ' + kor.yearAge + '. <a href="' + (opts.linkPrefix || '') + 'korean-age/">Why they differ</a>')] : null
     ];
     var say = 'On ' + long(at) + ' you ' + verb + ' ' + agePhrase(r) + '.';
     if (bounds.bornDay) say += ' The day you were born. Next birthday ' + long(nx) + ', turning 1, in ' + plural(nx.daysUntil, 'day') + '.';
@@ -629,6 +629,39 @@
       var b = fields.dob;
       var empty = emptyToday(document.body.classList.contains('widget') ? 'Type a date of birth to see your age in years, months and days.' : 'Type a date of birth, like 15 March 1995.');
       return errOf(b, 'date') || invalidOn() || (needs(b) ? empty : ageCore(b.value, onDate()));
+    },
+    'born-in': function () {
+      var yearEl = document.documentElement.getAttribute('data-born-in-year');
+      var year = yearEl && /^\d{4}$/.test(yearEl) ? +yearEl : 0;
+      var dayEl = document.getElementById('born-d');
+      var monthEl = document.getElementById('born-m');
+      var read = document.getElementById('born-read');
+      var empty = emptyToday('Enter the month and day you were born to see your exact age.');
+      if (!year || !dayEl || !monthEl) return empty;
+      var d = dayEl.value.trim(), m = monthEl.value.trim();
+      function mark(field, on) {
+        if (dayEl) dayEl.setAttribute('aria-invalid', field === 'day' && on ? 'true' : 'false');
+        if (monthEl) monthEl.setAttribute('aria-invalid', field === 'month' && on ? 'true' : 'false');
+      }
+      if (!d && !m) {
+        if (read) { read.textContent = ''; read.className = 'readback'; }
+        mark('', false);
+        return empty;
+      }
+      var v = A.validate(d, m, year);
+      if (!v.ok) {
+        var msg = v.message || 'Check the month and day.';
+        if (read) {
+          read.textContent = (v.code === 'incomplete' || v.code === 'empty') ? msg : msg;
+          read.className = (v.code === 'incomplete' || v.code === 'empty') ? 'readback' : 'readback err';
+        }
+        mark(v.field, v.code !== 'incomplete' && v.code !== 'empty');
+        if (v.code === 'incomplete' || v.code === 'empty') return empty;
+        return notice('Check the date', msg);
+      }
+      if (read) { read.textContent = ''; read.className = 'readback'; }
+      mark('', false);
+      return ageCore(v.date, today, { linkPrefix: '../../' });
     },
     /* An old leaf: aged paper, brown binding, the date rubber-stamped, that day ringed in its month. */
     past: function () {
@@ -945,6 +978,7 @@
     today = next;
     fillBirthYearTable();
     setDateline();
+    syncBornInCopy();
     lastHtml = '';
     if (ready) go();
     return true;
@@ -1036,9 +1070,44 @@
       return '<table><caption>Ages ' + r[0] + ' to ' + r[1] + '</caption><tbody>' + rows.join('') + '</tbody></table>';
     }).join('');
   }
-  window.AgeCalcPage = { go: go, fields: fields, setToday: function (d) { today = d; fillBirthYearTable(); setDateline(); go(); } };
+
+  function bornInYear() {
+    var y = document.documentElement.getAttribute('data-born-in-year');
+    return y && /^\d{4}$/.test(y) ? +y : 0;
+  }
+  function setMeta(attr, key, value) {
+    var sel = attr === 'property' ? 'meta[property="' + key + '"]' : 'meta[name="' + key + '"]';
+    var el = document.querySelector(sel);
+    if (el) el.setAttribute('content', value);
+  }
+  function syncBornInCopy() {
+    if (tool !== 'born-in' || !A.bornInCopy) return;
+    var year = bornInYear();
+    if (!year) return;
+    var copy = A.bornInCopy(year, today.y);
+    document.title = copy.title;
+    var h1 = document.querySelector('.intro h1');
+    if (h1) h1.textContent = copy.h1;
+    var lede = document.querySelector('.intro .lede');
+    if (lede) lede.textContent = copy.answer;
+    setMeta('name', 'description', copy.description);
+    setMeta('property', 'og:title', copy.title);
+    setMeta('property', 'og:description', copy.description);
+    var ld = document.querySelector('script[type="application/ld+json"]');
+    if (ld && ld.textContent) {
+      try {
+        var data = JSON.parse(ld.textContent);
+        data.name = copy.title;
+        data.description = copy.description;
+        ld.textContent = JSON.stringify(data, null, 1);
+      } catch (e) {}
+    }
+  }
+
+  window.AgeCalcPage = { go: go, fields: fields, setToday: function (d) { today = d; fillBirthYearTable(); setDateline(); syncBornInCopy(); go(); } };
   setDateline();
   fillBirthYearTable();
+  syncBornInCopy();
   ready = true;
   go();
 })();

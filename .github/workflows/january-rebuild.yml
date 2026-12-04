@@ -1,0 +1,50 @@
+# Rebuild /born-in/YEAR/ static titles, H1s and answers on 1 January so the
+# HTML stays correct after the year rolls over. Client JS also recomputes
+# those strings from the visitor's date, which covers the gap before this job
+# runs and after a late rebuild.
+#
+# This workflow lives in the preview/source repo (agecalculator-preview). The
+# live production repo is a built snapshot with no build scripts, so this job
+# must not push to Right-Stacking5441/agecalculator main. After go-live, run
+# the same script here (or with LAUNCH=1 in a reviewed promote) and only ship
+# the result to production once HC CEO has OK'd it.
+name: January born-in rebuild
+
+on:
+  schedule:
+    - cron: '5 0 1 1 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build dependency
+        run: pip install beautifulsoup4
+
+      - name: Rebuild born-in pages
+        run: python3 scripts/born_in.py
+
+      - name: Commit and push if the pages changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/born-in docs/sitemap.xml docs/past
+          if git diff --cached --quiet; then
+            echo "No born-in changes to commit."
+            exit 0
+          fi
+          year="$(date -u +%Y)"
+          git commit -m "Rebuild /born-in/ pages for ${year}."
+          git push

@@ -663,6 +663,9 @@ def clean_promoted():
         d = DOCS / slug
         if d.is_dir():
             shutil.rmtree(d)
+    born = DOCS / "born-in"
+    if born.is_dir():
+        shutil.rmtree(born)
     for rel in [s[0] for s in STUBS] + list(DROPPED_STUBS):
         path = DOCS / rel
         if path.is_file():

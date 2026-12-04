@@ -454,6 +454,40 @@
     return { ok: true, text: r.date.d + ' ' + MONTHS[r.date.m - 1] + ' ' + r.date.y, date: r.date };
   }
 
+
+  /* Copy for /born-in/YEAR/ pages. Ages come from the given year, never a baked number.
+     Keep in lockstep with scripts/born_in.py born_in_copy(). */
+  function bornInCopy(birthYear, todayYear) {
+    birthYear = +birthYear;
+    todayYear = +todayYear;
+    var out = { birthYear: birthYear, todayYear: todayYear, younger: null, older: null };
+    if (birthYear > todayYear) {
+      out.title = 'Born in ' + birthYear + '? That year has not started yet in ' + todayYear;
+      out.h1 = 'Born in ' + birthYear + '? That year has not started yet';
+      out.answer = 'Someone born in ' + birthYear + ' is not born yet in ' + todayYear + '.';
+      out.description = out.answer;
+      return out;
+    }
+    if (birthYear === todayYear) {
+      out.title = 'Born in ' + birthYear + '? You are 0 years old in ' + todayYear;
+      out.h1 = 'Born in ' + birthYear + '? You are 0 years old';
+      out.answer = 'Someone born in ' + birthYear + ' is 0 years old (under 1) today.';
+      out.description = 'If you were born in ' + birthYear + ', you are 0 years old (under 1) today. Enter the month and day you were born to see your exact age.';
+      out.younger = 0;
+      out.older = 0;
+      return out;
+    }
+    var older = todayYear - birthYear;
+    var younger = older - 1;
+    out.title = 'Born in ' + birthYear + '? You are ' + younger + ' or ' + older + ' in ' + todayYear;
+    out.h1 = 'Born in ' + birthYear + '? You are ' + younger + ' or ' + older;
+    out.answer = 'Someone born in ' + birthYear + ' is ' + younger + ' or ' + older + ' today. They are ' + older + ' if their birthday has already happened this year, and ' + younger + ' if it has not.';
+    out.description = 'If you were born in ' + birthYear + ', you are ' + younger + ' or ' + older + ' in ' + todayYear + '. Enter the month and day you were born to see your exact age today.';
+    out.younger = younger;
+    out.older = older;
+    return out;
+  }
+
   var api = { MONTHS: MONTHS, WEEKDAYS: WEEKDAYS, MIN_YEAR: MIN_YEAR, MAX_YEAR: MAX_YEAR,
     isLeap: isLeap, daysInMonth: daysInMonth, dayNumber: dayNumber, weekday: weekday,
     dayOfYear: dayOfYear, addMonths: addMonths, validate: validate, age: age, cmp: cmp, birthdayBounds: birthdayBounds,
@@ -462,6 +496,7 @@
     catAge: catAge, catStage: catStage, birthYear: birthYear, parseDate: parseDate, textFromParts: textFromParts,
     ageInCalendarYear: ageInCalendarYear, yearsOldUnit: yearsOldUnit, partsWords: partsWords, parsePetAge: parsePetAge,
     koreanIntlUpSentence: koreanIntlUpSentence, koreanCountingUpSentence: koreanCountingUpSentence,
+    bornInCopy: bornInCopy,
     secondsUntilMidnight: secondsUntilMidnight, nextMidnight: nextMidnight, instantInZone: instantInZone,
     msUntilLocalMidnight: msUntilLocalMidnight, hoursUntilLocalMidnight: hoursUntilLocalMidnight };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.AgeMaths = api;

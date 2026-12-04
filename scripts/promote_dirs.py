@@ -8,6 +8,8 @@ builds flat files. This step:
 - sets trailing-slash canonicals, og:url and JSON-LD URLs
 - writes a static /past/<year>/ page for 1960-2026, each self-canonical to
   https://agecalculator.com/past/YYYY/ (listed in the sitemap; no noindex)
+- writes a static /born-in/<year>/ page for 1960 through the current year at
+  build time, each self-canonical, listed in the sitemap
 - writes stub pages only for true legacy URLs GitHub Pages cannot 301
   (/rodent-age-calculator.html, /how-old-am-i, /date-of-birth). Directory
   pages are not also written as slug.html, because that file steals the
@@ -74,6 +76,7 @@ ASSETS = {
     "app.js",
     "sheet.js",
     "share.js",
+    "consent.js",
     "favicon.ico",
     "favicon.svg",
     "apple-touch-icon.png",
@@ -352,6 +355,17 @@ def _year_unique_body(html: str, year: int) -> str:
         if script.string and "FAQPage" in script.string:
             script.decompose()
     content = soup.select_one(".content")
+    if content and not content.select_one(".cross-link-born-in"):
+        from born_in import born_in_year_max, CROSS_PAST
+        if YEAR_MIN <= year <= born_in_year_max():
+            note = soup.new_tag("p")
+            note["class"] = [CROSS_PAST]
+            note.append(f"If you were born in {year} and want your age now, ")
+            link = soup.new_tag("a", href=f"../../born-in/{year}/")
+            link.string = "use this page"
+            note.append(link)
+            note.append(".")
+            content.insert(0, note)
     if content and not soup.select_one(".year-note-more"):
         leap = is_leap(year)
         wd = weekday_name(year, 1, 1)
@@ -528,10 +542,20 @@ def write_sitemap(
     for year in range(YEAR_MIN, YEAR_MAX + 1):
         path = f"/past/{year}/"
         lines.append(f"  <url><loc>{prod_url(path)}</loc><lastmod>{year_lastmod}</lastmod></url>")
+    from born_in import born_in_year_max, build_today
+    today = build_today()
+    born_max = born_in_year_max(today)
+    born_lastmod = today.isoformat()
+    for year in range(YEAR_MIN, born_max + 1):
+        path = f"/born-in/{year}/"
+        lm = existing.get(path) or born_lastmod
+        lines.append(f"  <url><loc>{prod_url(path)}</loc><lastmod>{lm}</lastmod></url>")
     lines.append("</urlset>\n")
     (docs / "sitemap.xml").write_text("\n".join(lines))
-    total = len(SITEMAP_PAGES) + (YEAR_MAX - YEAR_MIN + 1)
-    print(f"wrote sitemap.xml ({total} URLs: 13 existing + {YEAR_MAX - YEAR_MIN + 1} year pages)")
+    past_n = YEAR_MAX - YEAR_MIN + 1
+    born_n = born_max - YEAR_MIN + 1
+    total = len(SITEMAP_PAGES) + past_n + born_n
+    print(f"wrote sitemap.xml ({total} URLs: 13 existing + {past_n} past year pages + {born_n} born-in pages)")
 
 
 def finish_promoted(docs: Path = DOCS) -> None:
@@ -567,6 +591,10 @@ def finish_promoted(docs: Path = DOCS) -> None:
             want = f"{CANON}/past/{parts[1]}/"
             if can != want:
                 issues.append(f"{rel} year page canonical should be {want}, got {can}")
+        if len(parts) == 3 and parts[0] == "born-in" and parts[1].isdigit() and parts[2] == "index.html":
+            want = f"{CANON}/born-in/{parts[1]}/"
+            if can != want:
+                issues.append(f"{rel} born-in page canonical should be {want}, got {can}")
         # Legacy stubs: canonical to the target, meta refresh 0, no noindex.
         if rel.as_posix() in {s[0] for s in STUBS}:
             if "noindex" in text:
@@ -581,6 +609,8 @@ def finish_promoted(docs: Path = DOCS) -> None:
 def run(docs: Path = DOCS) -> None:
     promote_flat_pages(docs)
     write_year_pages(docs)
+    from born_in import write_born_in_pages
+    write_born_in_pages(docs)
     write_stubs(docs)
     write_sitemap(docs)
     finish_promoted(docs)

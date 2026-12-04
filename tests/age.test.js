@@ -597,3 +597,60 @@ test('parseDate keeps day/month/year on an invalid calendar date', () => {
   assert.equal(String(n.parts.m), '4');
   assert.equal(String(n.parts.y), '2000');
 });
+
+test('bornInCopy: 2008 in 2026 is 17 or 18', () => {
+  const c = A.bornInCopy(2008, 2026);
+  assert.equal(c.title, 'Born in 2008? You are 17 or 18 in 2026');
+  assert.equal(c.h1, 'Born in 2008? You are 17 or 18');
+  assert.equal(c.answer, 'Someone born in 2008 is 17 or 18 today. They are 18 if their birthday has already happened this year, and 17 if it has not.');
+  assert.equal(c.younger, 17);
+  assert.equal(c.older, 18);
+  assert.equal(c.title.includes('\u2014') || c.answer.includes('\u2014'), false);
+});
+
+test('bornInCopy: year before current is 0 or 1; current year is 0 only', () => {
+  const zeroOrOne = A.bornInCopy(2025, 2026);
+  assert.equal(zeroOrOne.h1, 'Born in 2025? You are 0 or 1');
+  assert.equal(zeroOrOne.answer, 'Someone born in 2025 is 0 or 1 today. They are 1 if their birthday has already happened this year, and 0 if it has not.');
+  assert.match(zeroOrOne.answer, /0 or 1/);
+  assert.doesNotMatch(zeroOrOne.answer, /or -1/);
+
+  const zero = A.bornInCopy(2026, 2026);
+  assert.equal(zero.h1, 'Born in 2026? You are 0 years old');
+  assert.equal(zero.title, 'Born in 2026? You are 0 years old in 2026');
+  assert.equal(zero.answer, 'Someone born in 2026 is 0 years old (under 1) today.');
+  assert.doesNotMatch(zero.answer, /or -1/);
+  assert.doesNotMatch(zero.h1, /or /);
+});
+
+test('bornInCopy: JS in a later year still shows the new ages', () => {
+  const later = A.bornInCopy(2008, 2027);
+  assert.equal(later.title, 'Born in 2008? You are 18 or 19 in 2027');
+  assert.equal(later.h1, 'Born in 2008? You are 18 or 19');
+  const rolled = A.bornInCopy(2026, 2027);
+  assert.equal(rolled.h1, 'Born in 2026? You are 0 or 1');
+  assert.doesNotMatch(rolled.answer, /or -1/);
+});
+
+test('exact age: birthday today and the day before', () => {
+  const today = A.age(D(2008, 12, 4), D(2026, 12, 4));
+  assert.deepEqual(ymd(today), [18, 0, 0]);
+  assert.equal(today.next.isToday, true);
+  const before = A.age(D(2008, 12, 5), D(2026, 12, 4));
+  assert.deepEqual(ymd(before), [17, 11, 29]);
+});
+
+test('exact age: 29 February birthday in a common year and a leap year', () => {
+  const b = D(2008, 2, 29);
+  assert.deepEqual(ymd(A.age(b, D(2026, 2, 28))), [17, 11, 30]);
+  const onMar1 = A.age(b, D(2026, 3, 1));
+  assert.deepEqual(ymd(onMar1), [18, 0, 0]);
+  assert.equal(onMar1.next.isToday, true);
+  assert.equal(onMar1.next.shifted, true);
+  const leap = A.age(b, D(2024, 2, 29));
+  assert.deepEqual(ymd(leap), [16, 0, 0]);
+  assert.equal(leap.next.isToday, true);
+  assert.equal(leap.next.shifted, false);
+  assert.equal(A.validate(29, 2, 2008).ok, true);
+  assert.equal(A.validate(29, 2, 2009).ok, false);
+});
