@@ -1098,7 +1098,7 @@
     var year = bornInYear();
     if (!year) return;
     var copy = A.bornInCopy(year, today.y);
-    document.title = copy.title;
+    document.title = copy.title + ' | Age Calculator';
     var h1 = document.querySelector('.intro h1');
     if (h1) h1.textContent = copy.h1;
     var lede = document.querySelector('.intro .lede');
@@ -1110,8 +1110,11 @@
     if (ld && ld.textContent) {
       try {
         var data = JSON.parse(ld.textContent);
-        data.name = copy.title;
-        data.description = copy.description;
+        var nodes = data['@graph'] || [data];
+        nodes.forEach(function (n) {
+          if (n['@type'] === 'WebApplication') { n.name = copy.title; n.description = copy.description; }
+          if (n['@type'] === 'WebPage') n.name = copy.title;
+        });
         ld.textContent = JSON.stringify(data, null, 1);
       } catch (e) {}
     }

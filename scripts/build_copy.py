@@ -1174,6 +1174,8 @@ def main():
     patch_app_js_copy()
     typograph_docs_html()
     cache_bust_assets(DOCS)
+    from seo_schema import apply_docs as apply_seo
+    apply_seo(DOCS)
     verify_local_refs(DOCS)
 
     # confirm embed.js URL untouched in snippets

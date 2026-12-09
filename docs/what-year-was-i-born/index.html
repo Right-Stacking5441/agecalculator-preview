@@ -7,7 +7,7 @@
 <meta name="p:domain_verify" content="734c20818ac93122c641880abc78b9aa"/>
 <meta name="robots" content="noindex,nofollow">
 <script>(function(){try{var c=localStorage.getItem("agecalculator.analyticsConsent");if(c==="granted"||c==="denied")document.documentElement.classList.add("consent-chosen");else document.documentElement.classList.add("has-consent-banner");}catch(e){document.documentElement.classList.add("has-consent-banner");}})();</script>
-<title>What year was I born? Birth year from your age</title>
+<title>What year was I born? Birth year from your age | Age Calculator</title>
 <meta content="Type your age and whether you’ve had your birthday this year to get your birth year. Not sure? You get the two possible years. Works for past years too." name="description"/>
 <script>document.documentElement.classList.add('js');
 (function () {
@@ -35,7 +35,7 @@
 </script><link href="https://agecalculator.com/what-year-was-i-born/" rel="canonical"/>
 <meta content="What year was I born? Birth year from your age" property="og:title"/>
 <meta content="Type your age and whether you’ve had your birthday this year to get your birth year. Not sure? You get the two possible years. Works for past years too." property="og:description"/>
-<meta content="https://agecalculator.com/what-year-was-i-born/" property="og:url"/>
+<meta content="https://agecalculator.com/what-year-was-i-born/" property="og:url"/><meta content="Age Calculator" property="og:site_name"/><meta content="https://agecalculator.com/og/what-year-was-i-born.png" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="What year was I born?. Your birth year from your age (Age Calculator)" property="og:image:alt"/><meta content="summary_large_image" name="twitter:card"/><meta content="https://agecalculator.com/og/what-year-was-i-born.png" name="twitter:image"/><meta content="What year was I born?. Your birth year from your age (Age Calculator)" name="twitter:image:alt"/>
 <meta content="website" property="og:type"/>
 <meta content="#f1f1ec" name="theme-color"/>
 <link href="../favicon.ico" rel="icon" sizes="32x32"/>
@@ -45,22 +45,107 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "WebApplication",
- "name": "What year was I born? Birth year from your age",
- "url": "https://agecalculator.com/what-year-was-i-born/",
- "applicationCategory": "UtilitiesApplication",
- "operatingSystem": "All",
- "browserRequirements": "Requires JavaScript",
- "description": "Type your age and whether you’ve had your birthday this year to get your birth year. Not sure? You get the two possible years. Works for past years too.",
- "offers": {
-  "@type": "Offer",
-  "price": "0",
-  "priceCurrency": "GBP"
- }
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://agecalculator.com/#organization",
+   "name": "Age Calculator",
+   "url": "https://agecalculator.com/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://agecalculator.com/apple-touch-icon.png",
+    "contentUrl": "https://agecalculator.com/apple-touch-icon.png",
+    "width": 180,
+    "height": 180,
+    "caption": "Age Calculator logo"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://agecalculator.com/#website",
+   "name": "Age Calculator",
+   "alternateName": "agecalculator.com",
+   "url": "https://agecalculator.com/",
+   "inLanguage": "en-GB",
+   "publisher": {
+    "@id": "https://agecalculator.com/#organization"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://agecalculator.com/what-year-was-i-born/#webpage",
+   "url": "https://agecalculator.com/what-year-was-i-born/",
+   "name": "What year was I born? Birth year from your age",
+   "isPartOf": {
+    "@id": "https://agecalculator.com/#website"
+   },
+   "inLanguage": "en-GB",
+   "primaryImageOfPage": {
+    "@id": "https://agecalculator.com/what-year-was-i-born/#primaryimage"
+   },
+   "image": {
+    "@id": "https://agecalculator.com/what-year-was-i-born/#primaryimage"
+   },
+   "breadcrumb": {
+    "@id": "https://agecalculator.com/what-year-was-i-born/#breadcrumb"
+   }
+  },
+  {
+   "@type": "ImageObject",
+   "@id": "https://agecalculator.com/what-year-was-i-born/#primaryimage",
+   "url": "https://agecalculator.com/og/what-year-was-i-born.png",
+   "contentUrl": "https://agecalculator.com/og/what-year-was-i-born.png",
+   "width": 1200,
+   "height": 630,
+   "caption": "What year was I born?. Your birth year from your age.",
+   "creator": {
+    "@type": "Organization",
+    "name": "Hurrell Capital"
+   },
+   "creditText": "Hurrell Capital",
+   "copyrightNotice": "© Hurrell Capital"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://agecalculator.com/what-year-was-i-born/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://agecalculator.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "What year was I born?",
+     "item": "https://agecalculator.com/what-year-was-i-born/"
+    }
+   ]
+  },
+  {
+   "@type": "WebApplication",
+   "name": "What year was I born? Birth year from your age",
+   "url": "https://agecalculator.com/what-year-was-i-born/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "All",
+   "browserRequirements": "Requires JavaScript",
+   "description": "Type your age and whether you’ve had your birthday this year to get your birth year. Not sure? You get the two possible years. Works for past years too.",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "GBP"
+   },
+   "@id": "https://agecalculator.com/what-year-was-i-born/#webapp",
+   "isPartOf": {
+    "@id": "https://agecalculator.com/#website"
+   }
+  }
+ ]
 }
 </script>
 <script>var q=location.search;if(/[?&](dob|a|b|start|end|test|on|year)=/.test(q))document.documentElement.classList.add('prefill');if(/[?&]year=/.test(q))document.documentElement.classList.add('prefill-year');if(/[?&](on|year)=/.test(q))document.documentElement.classList.add('prefill-on')</script>
-<meta content="light" name="color-scheme"/><meta content="summary" name="twitter:card"/><meta content="https://agecalculator.com/og-image.png" property="og:image"/><meta content="https://agecalculator.com/og-image.png" name="twitter:image"/><link href="../apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/><link href="../ux.css?v=f0ee39e981" rel="stylesheet"/><link href="../share.css?v=5b6a6866e2" rel="stylesheet"/><link href="../card.css?v=ba541beaaf" rel="stylesheet"/><link href="../unslop.css?v=4e77a2675e" rel="stylesheet"/><link href="../apple.css?v=c4a6dada38" rel="stylesheet"/><noscript><style>.on-date, .on.settings button, .on.settings .tzline, .parts-toggle, .parts-shared, #leaf .ph-msg, #on-label[data-idle], .on.settings:has(#on-label[data-idle]) { display: none !important; }</style></noscript><script src="../consent.js?v=e993b29a17"></script></head>
+<meta content="light" name="color-scheme"/><link href="../apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/><link href="../ux.css?v=f0ee39e981" rel="stylesheet"/><link href="../share.css?v=5b6a6866e2" rel="stylesheet"/><link href="../card.css?v=ba541beaaf" rel="stylesheet"/><link href="../unslop.css?v=4e77a2675e" rel="stylesheet"/><link href="../apple.css?v=c4a6dada38" rel="stylesheet"/><noscript><style>.on-date, .on.settings button, .on.settings .tzline, .parts-toggle, .parts-shared, #leaf .ph-msg, #on-label[data-idle], .on.settings:has(#on-label[data-idle]) { display: none !important; }</style></noscript><script src="../consent.js?v=e993b29a17"></script></head>
 <body data-page="what-year-was-i-born">
 <aside aria-label="Preview notice" class="preview-banner">Preview, not live. This is a working mock-up of a new agecalculator.com. It is not the live site, and it should not be indexed.</aside>
 <a class="skip" href="#tool">Skip to the calculator</a>
@@ -123,7 +208,7 @@
 <div class="foot-small"><p><b>agecalculator.com</b>. Dates you type are worked out in your browser and aren’t sent anywhere. Free to use.</p><p><a href="../embed/">Put this calculator on your own site</a> · <a href="../privacy/">Privacy</a> · <a href="../contact/">Contact</a> · <a href="#cookie-settings">Cookie settings</a></p></div>
 </div></footer>
 <script defer="" src="../dates.js?v=5667ed1727"></script>
-<script defer="" src="../app.js?v=c354612b9b"></script><script defer="" src="../share.js?v=37e0977a2f"></script>
+<script defer="" src="../app.js?v=83ad89024a"></script><script defer="" src="../share.js?v=37e0977a2f"></script>
 <script>
 (function(){
   try {
