@@ -41,7 +41,7 @@ async function copyOf(page) {
     const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
     await page.goto(server.url + '/born-in/2008/?today=2026-12-04&tz=Europe/London', { waitUntil: 'networkidle' });
     let c = await copyOf(page);
-    assert(c.title === 'Born in 2008? You are 17 or 18 in 2026', 'title at build date', c);
+    assert(c.title === 'Born in 2008? You are 17 or 18 in 2026 | Age Calculator', 'title at build date', c);
     assert(c.h1 === 'Born in 2008? You are 17 or 18', 'h1 at build date', c);
     assert(/17 or 18 today/.test(c.answer), 'answer at build date', c);
     assert(c.scroll <= 320, 'horizontal scroll at 320px', c);
@@ -50,7 +50,7 @@ async function copyOf(page) {
     // Year rollover before a rebuild: JS must update title, H1 and answer.
     await page.evaluate(() => window.AgeCalcPage.setToday({ y: 2027, m: 1, d: 1 }));
     c = await copyOf(page);
-    assert(c.title === 'Born in 2008? You are 18 or 19 in 2027', 'title after rollover', c);
+    assert(c.title === 'Born in 2008? You are 18 or 19 in 2027 | Age Calculator', 'title after rollover', c);
     assert(c.h1 === 'Born in 2008? You are 18 or 19', 'h1 after rollover', c);
     assert(/18 or 19 today/.test(c.answer), 'answer after rollover', c);
 

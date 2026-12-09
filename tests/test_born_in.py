@@ -98,7 +98,7 @@ def main() -> int:
         og_el = soup.find("meta", property="og:url")
         og = og_el["content"] if og_el and og_el.has_attr("content") else None
         want_can = f"https://agecalculator.com/born-in/{year}/"
-        if title != copy["title"]:
+        if title != copy["title"] + " | Age Calculator":
             issues.append(f"born-in/{year}/ title {title!r}")
         if h1 != copy["h1"]:
             issues.append(f"born-in/{year}/ h1 {h1!r}")

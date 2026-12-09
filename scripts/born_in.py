@@ -26,6 +26,7 @@ ROOT = HERE.parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+from seo_schema import apply_docs as apply_seo, reduce_to_webapp  # noqa: E402
 from promote_dirs import (  # noqa: E402
     CANON,
     YEAR_MIN,
@@ -187,7 +188,7 @@ def _set_body_attr(html: str, name: str, value: str) -> str:
 
 def build_born_in_html(home_html: str, year: int, today: date, docs: Path) -> str:
     copy = born_in_copy(year, today.year)
-    html = rewrite_html(home_html, 2, f"/born-in/{year}/")
+    html = rewrite_html(reduce_to_webapp(home_html), 2, f"/born-in/{year}/")
     html = _set_html_attr(html, "data-born-in-year", str(year))
     html = _set_html_attr(html, "lang", "en-GB")
     html = _set_body_attr(html, "data-page", "born-in")
@@ -406,6 +407,10 @@ def apply_born_in(docs: Path, today: date | None = None) -> list[Path]:
     written = write_born_in_pages(docs, today)
     patch_past_pages(docs, today)
     add_born_in_sitemap(docs, today)
+    # Titles, og/twitter image tags, JSON-LD graph, /og/ share images and sitemap image
+    # entries for every page. Images are only re-rendered when their text changes
+    # (on 1 January the born-in "17 or 18 in 2026" lines roll forward).
+    apply_seo(docs, today)
     return written
 
 

@@ -17,3 +17,9 @@ A static preview of a new site for the root domain agecalculator.com, structured
 - Local URL check (no 404s on sitemap, year and stub paths): `python3 cutover/verify_preview.py --docs docs`
 
 Do not change live DNS, redirects or app.agecalculator.com from this repository. The ready-to-apply cutover pack is in `cutover/` and must not be applied until William says so.
+
+## SEO pass, share images and IndexNow (9 Dec 2026)
+
+`scripts/seo_schema.py` runs at the end of `scripts/born_in.py` and `scripts/build_copy.py` (and standalone: `python3 scripts/seo_schema.py --docs <site root>`). It is idempotent. For every indexable page it sets the `| Age Calculator` title suffix (except the home page and `/past/YEAR/`, whose titles already lead with the brand or are too long), `og:site_name`, absolute `og:image` plus width, height and alt, `twitter:card summary_large_image`, and one JSON-LD `@graph` (Organization, WebSite named Age Calculator with alternateName agecalculator.com, WebPage with `primaryImageOfPage`, ImageObject with caption, BreadcrumbList on sub-pages, and the page's WebApplication). It also renders one 1200x630 share image per page into `og/` (for example `og/born-in-2008.png`), embeds XMP/PNG creator and copyright "Hurrell Capital" with exiftool, lists each image in `sitemap.xml`, and only re-renders an image when its text changes (`og/.manifest.json`). Born-in images say "17 or 18 years old in 2026", which is true all year, so the January rebuild refreshes them. `tests/test_seo_schema.py [docs]` checks sizes, meta/schema agreement and metadata. Fonts: `scripts/brand/LibreFranklin-VariableFont_wght.ttf` (OFL).
+
+Production only (not in this repo): `.github/workflows/indexnow.yml` and the IndexNow key file at the live repo root ping changed URLs after each Pages deploy.
